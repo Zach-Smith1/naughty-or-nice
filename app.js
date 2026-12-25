@@ -48,10 +48,13 @@
   function str(v, max) { return typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max) : ''; }
   function firstIcon(v) { var s = str(v, 24).trim(); if (!s) return '\uD83D\uDD0E'; return Array.from(s).slice(0, 8).join(''); }
   function cleanCfg(raw) {
-    var c = { v: 1, name: '', alias: '', note: '', signoff: '', questions: [] };
+    var c = { v: 1, name: '', alias: '', note: '', signoff: '', questions: [], theme: '', skip: [], copy: null };
     if (!raw || typeof raw !== 'object') return c;
     c.name = str(raw.name, 40).trim(); c.alias = str(raw.alias, 30).trim();
     c.note = str(raw.note, 1200).replace(/\s+$/, ''); c.signoff = str(raw.signoff, 80).trim();
+    c.theme = raw.theme === 'dusk' ? 'dusk' : '';
+    if (Array.isArray(raw.skip)) c.skip = raw.skip.filter(function (k) { return ['fiveMinutes', 'cookies', 'lieDetector', 'blanket', 'gerald', 'promise'].indexOf(k) >= 0; });
+    if (raw.copy && typeof raw.copy === 'object') c.copy = raw.copy;
     if (Array.isArray(raw.questions)) raw.questions.slice(0, 3).forEach(function (q) {
       if (!q || typeof q !== 'object') return;
       var qq = str(q.q, 140).trim(), ans = [];
@@ -75,6 +78,15 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return JSON.parse(new TextDecoder().decode(bytes));
   }
+  /* Script overrides from a personal link: only replaces text that already exists in copy.js, never adds keys or changes types. */
+  function mergeCopy(base, over) {
+    if (!over || typeof over !== 'object') return;
+    Object.keys(base).forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(over, k)) return;
+      if (typeof base[k] === 'string') { if (typeof over[k] === 'string') base[k] = str(over[k], 400); }
+      else if (base[k] && typeof base[k] === 'object') mergeCopy(base[k], over[k]);
+    });
+  }
   var EDIT = /[?&]edit(?:[&=]|$)/.test(location.search) || /(?:^#|&)edit(?:&|$)/.test(location.hash);
   function readHash() {
     var hs = location.hash.replace(/^#/, '').replace(/(^|&)edit(?=&|$)/g, '').replace(/^&/, '').replace(/^(?:c|d|p|data)=/, '');
@@ -84,6 +96,8 @@
   function readStore() { try { var s = localStorage.getItem('nod-config'); return s ? cleanCfg(JSON.parse(s)) : null; } catch (e) { return null; } }
   var hashCfg = readHash();
   var CFG = hashCfg || readStore() || cleanCfg(null);
+  mergeCopy(COPY, CFG.copy);
+  var DUSK = CFG.theme === 'dusk'; document.body.classList.toggle('dusk', DUSK);
   var PRESET = !!(hashCfg && hashCfg.name);
   var SHOW_SETUP = !(PRESET && !EDIT);
 
@@ -147,6 +161,7 @@
     detSmall.insertAdjacentHTML('beforeend', ART.detector());
     sideGerald = makeGerald(); geraldSide.appendChild(sideGerald.el);
     buildPile();
+    if (DUSK) [3, 27.5, 31.5].forEach(function (x, i) { scene.appendChild(h('div.candle', { 'aria-hidden': 'true', style: { left: x + 'rem', height: [5, 6.4, 4.2][i] + 'rem', '--d': (i * -0.7) + 's' } }, [h('i')])); });
   }
 
   /* detector */
@@ -308,7 +323,7 @@
   var cv = $('confetti'), cx = cv.getContext('2d'), parts = [], cfRaf = 0, cfW = 0, cfH = 0;
   function sizeConfetti() { var d = Math.min(window.devicePixelRatio || 1, 1.5); cfW = stage.clientWidth; cfH = stage.clientHeight; cv.width = Math.round(cfW * d); cv.height = Math.round(cfH * d); cx.setTransform(d, 0, 0, d, 0, 0); }
   function confetti(n) {
-    n = RM ? Math.min(n, 24) : n; var cols = ['#e53935', '#43a047', '#fdd835', '#ffffff', '#1e88e5'];
+    n = RM ? Math.min(n, 24) : n; var cols = DUSK ? ['#8e1230', '#c2274b', '#e8a0a8', '#d9a441', '#5e0c22'] : ['#e53935', '#43a047', '#fdd835', '#ffffff', '#1e88e5'];
     n = Math.min(n, 90 - parts.length);
     for (var i = 0; i < n; i++) parts.push({ x: rnd(0, cfW), y: rnd(-60, -10), vx: rnd(-1.2, 1.2), vy: rnd(1.5, 4.2), r: rnd(0, 6.28), vr: rnd(-.2, .2), w: rnd(5, 10), hh: rnd(4, 8), c: cols[i % 5] });
     if (!cfRaf) cfRaf = requestAnimationFrame(cfLoop);
@@ -371,7 +386,8 @@
     var base = [{ k: 'fiveMinutes', f: beatFive }, { k: 'cookies', f: beatCookies }, { k: 'lieDetector', f: beatLie }, { k: 'blanket', f: beatBlanket }, { k: 'gerald', f: beatGerald }, { k: 'promise', f: beatPromise }];
     var after = ['cookies', 'blanket', 'gerald'], out = [];
     base.forEach(function (b) {
-      out.push(b); var ix = after.indexOf(b.k);
+      if (CFG.skip.indexOf(b.k) < 0) out.push(b);
+      var ix = after.indexOf(b.k);
       if (ix >= 0 && CFG.questions[ix]) out.push({ k: 'custom' + ix, f: function (n, t) { return beatCustom(CFG.questions[ix], ix, n, t); } });
     });
     return out;
@@ -677,7 +693,7 @@
       { k: 'blanket', s: 1 + Math.abs((a.blanket == null ? 50 : a.blanket) - 50) / 35, t: fmt(F.blanket, { blanket: a.blanket }) },
       { k: 'gerald', s: 1 + g / 3, t: geraldTxt },
       { k: 'promise', s: a.caught ? 3 : 1, t: fmt(F.promise, { promise: a.promise }) }
-    ];
+    ].filter(function (f) { return CFG.skip.indexOf(f.k) < 0; });
   }
   function pickQualifier() {
     var b = builtInFindings().sort(function (x, y) { return y.s - x.s; })[0];
@@ -782,7 +798,7 @@
     cvs.toBlob(function (blob) {
       if (!blob) return;
       var url = URL.createObjectURL(blob);
-      try { var a = document.createElement('a'); a.href = url; a.download = 'certificate-of-niceness.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+      try { var a = document.createElement('a'); a.href = url; a.download = DUSK ? 'certificate.png' : 'certificate-of-niceness.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
       var img = h('img.savedimg', { src: url, alt: COPY.aria.certificate });
       modal([h('h2', { text: X.saveTitle }), img, h('p.hintt', { text: X.saveHint })], function () { setTimeout(function () { URL.revokeObjectURL(url); }, 1000); });
     }, 'image/png');
@@ -867,7 +883,7 @@
       var msgs = [], qs = qBlocks.map(function (b, i) {
         return { q: b.qi.value, icon: b.ic.value, answers: b.rows.map(function (r) { return { label: r.lab.value, mood: r.mood.value, reaction: r.rea.value, finding: r.fin.value }; }) };
       });
-      var cfg = cleanCfg({ name: f.name.value, alias: f.alias.value, note: f.note.value, signoff: f.sign.value, questions: qs });
+      var cfg = cleanCfg({ name: f.name.value, alias: f.alias.value, note: f.note.value, signoff: f.sign.value, questions: qs, theme: raw.theme, skip: raw.skip, copy: raw.copy });
       qs.forEach(function (q, i) { var any = q.q.trim() || q.answers.some(function (a) { return a.label.trim(); }); var ok = cleanCfg({ questions: [q] }).questions.length; if (any && !ok) msgs.push(fmt(X.pNeedTwo, { n: i + 1 })); });
       return { cfg: cfg, msgs: msgs };
     }

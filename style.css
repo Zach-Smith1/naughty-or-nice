@@ -307,3 +307,21 @@ html.is-hidden *,html.is-hidden *::before,html.is-hidden *::after{animation-play
 }
 
 .cwrap{width:33rem;flex:none;transform-origin:50% 0}
+
+/* ---------- dusk theme: candlelight, used by some personal links ---------- */
+.dusk{--red:#a3173a;--green:#7d1531;--gold:#d9a441;--paper:#f3dfd3}
+.dusk #stage{background:#1c0a12}
+.dusk .bg{filter:brightness(.5) sepia(.45) saturate(1.5) hue-rotate(-22deg)}
+.dusk .pipbox,.dusk .gerald-side,.dusk .det-small{filter:brightness(.82) sepia(.18) saturate(1.15)}
+.dusk #scene::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 12% 78%,rgba(255,170,70,.34),transparent 38%),radial-gradient(circle at 84% 74%,rgba(255,160,60,.4),transparent 44%),radial-gradient(ellipse at 50% 60%,transparent 45%,rgba(20,3,10,.6));animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:1}30%{opacity:.82}55%{opacity:.96}75%{opacity:.78}}
+.dusk .det-small{right:auto!important;left:50%!important;bottom:1rem!important;display:none}
+.candle{position:absolute;bottom:6.4rem;width:2.2rem;z-index:6;border-radius:.4rem .4rem .2rem .2rem;background:linear-gradient(90deg,#c9a58c,#fff0dc 45%,#b98a72);box-shadow:0 .3rem .5rem rgba(0,0,0,.5)}
+.candle i{position:absolute;left:50%;bottom:100%;width:1.1rem;height:2.2rem;margin-left:-.55rem;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 75%,#fff8d8,#ffc04a 50%,#f0701e);box-shadow:0 0 1.6rem .7rem rgba(255,170,60,.55);transform-origin:50% 100%;animation:flick 1.7s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes flick{0%,100%{transform:none}25%{transform:scale(.92,1.1) rotate(2deg)}50%{transform:scale(1.05,.93) rotate(-2deg)}75%{transform:scale(.96,1.05) rotate(1deg)}}
+.dusk .card{background:linear-gradient(#f3dfd3,#dfb9ad);border-top-color:#5e0c22}
+.dusk #summons,.dusk #cert{background:rgba(24,5,13,.96)}
+.dusk .env-body{background:#5e0c22;border-color:#d9a441;color:#f7e3d0}.dusk .env-flap{background:#7d1531;border-color:#d9a441}
+.dusk .env .env-stamp{color:#f0c878;border-color:#f0c878}
+.dusk .letter,.dusk .dlg,.dusk .cpaper{background:linear-gradient(#fff6ef,#f0d3c6)}
+.dusk .blanket{background:#4a2734}
