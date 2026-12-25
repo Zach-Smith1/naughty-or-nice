@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b2433">
+<title>The Naughty or Nice Department</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <section id="scene" aria-label="Inspector Pip's office">
+      <div class="bg" id="bg"></div>
+      <div class="gerald-side" id="geraldSide"></div>
+      <div class="pipbox" id="pip"></div>
+      <div class="desk" id="desk"><div class="desk-top"></div><div class="desk-front"><div class="nameplate">INSPECTOR PIP</div></div></div>
+      <div class="det-small" id="detSmall"></div>
+      <div class="bag" id="bag" hidden></div>
+      <div class="pile" id="pile"></div>
+      <div class="papers" id="papers"></div>
+      <div class="bubble" id="bubble" hidden><span id="bubbleText"></span></div>
+      <div class="fx" id="fx"></div>
+    </section>
+    <section id="card" class="card" hidden>
+      <div class="card-head"><span id="cardTag"></span><span id="cardCount"></span></div>
+      <h2 class="card-q" id="cardQ" tabindex="-1"></h2>
+      <div class="card-body" id="cardBody"></div>
+      <div class="card-foot" id="cardFoot"></div>
+    </section>
+  </div>
+  <header id="hud">
+    <div id="dots" role="img"></div>
+    <div class="hud-btns">
+      <button id="gearBtn" class="hud-btn gear" type="button"></button>
+      <button id="muteBtn" class="hud-btn" type="button" aria-pressed="false"></button>
+    </div>
+  </header>
+  <div id="summons" class="screen" hidden></div>
+  <div id="cert" class="screen" hidden></div>
+  <div id="denied" class="screen" hidden></div>
+  <div id="modal" class="screen" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="live" class="sr" aria-live="polite" role="status"></div>
+</div>
+<noscript><p style="color:#fff;padding:2em;font-family:sans-serif">This page needs JavaScript. Inspector Pip apologises.</p></noscript>
+<script src="copy.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
