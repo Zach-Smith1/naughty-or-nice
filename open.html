@@ -18,10 +18,11 @@
       while (t.length % 4) t += '=';
       return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); });
     };
-    var res = await fetch('f/1.bin', { cache: 'no-cache' });
+    var m = /^(?:(\d{1,3})\.)?([\w-]+)$/.exec(location.hash.slice(1));
+    var res = await fetch('f/' + (m[1] || '1') + '.bin', { cache: 'no-cache' });
     if (!res.ok) throw new Error('missing');
     var box = new Uint8Array(await res.arrayBuffer());
-    var key = await crypto.subtle.importKey('raw', b64(location.hash.slice(1)), 'AES-GCM', false, ['decrypt']);
+    var key = await crypto.subtle.importKey('raw', b64(m[2]), 'AES-GCM', false, ['decrypt']);
     var packed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.slice(0, 12) }, key, box.slice(12));
     var raw = new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     JSON.parse(new TextDecoder().decode(raw));

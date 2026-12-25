@@ -114,11 +114,24 @@
     try { h.g.gain.cancelScheduledValues(t); h.g.gain.setTargetAtTime(0.0001, t, 0.04); h.o.stop(t + 0.2); h.l.stop(t + 0.2); } catch (e) {}
   };
 
+  /* ---- heartbeat that speeds up ---- */
+  A.heartStart = function () {
+    if (!ok()) return null; var h = { on: true, n: 0, id: 0 };
+    (function beat() {
+      if (!h.on) return;
+      if (ok()) { var t = ctx.currentTime; tone({ t: t, f0: 82, f1: 42, dur: 0.2, vol: 0.7 }); tone({ t: t + 0.17, f0: 68, f1: 38, dur: 0.24, vol: 0.45 }); }
+      h.id = setTimeout(beat, Math.max(380, 900 - 75 * h.n++));
+    })();
+    return h;
+  };
+  A.heartStop = function (h) { if (h) { h.on = false; clearTimeout(h.id); } };
+
   /* ---- carol ---- */
   var M = [[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],[69,4],[69,2],[72,3],[71,1],[69,2],
     [67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,3],[72,1],[67,2],
     [64,3],[67,1],[65,2],[62,6],[60,6],[0,6]];
-  var EIGHTH = 0.38;
+  var EIGHTH = 0.38, SHIFT = 0;
+  A.slowCarol = function () { EIGHTH = 0.56; SHIFT = -12; };
   function note(midi, t, dur) {
     var f = 440 * Math.pow(2, (midi - 69) / 12);
     tone({ t: t, f0: f, dur: Math.min(1.6, dur + 0.9), vol: 0.1, a: 0.01, bus: music });
@@ -131,7 +144,7 @@
       if (carolT < ctx.currentTime) carolT = ctx.currentTime + 0.1;
       while (carolT < ctx.currentTime + 1.6) {
         var n = M[carolI], d = n[1] * EIGHTH;
-        if (n[0] && !muted) note(n[0], carolT, d);
+        if (n[0] && !muted) note(n[0] + SHIFT, carolT, d);
         carolT += d; carolI++;
         if (carolI >= M.length) { carolI = 0; carolT += 2.5; }
       }

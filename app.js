@@ -48,11 +48,12 @@
   function str(v, max) { return typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max) : ''; }
   function firstIcon(v) { var s = str(v, 24).trim(); if (!s) return '\uD83D\uDD0E'; return Array.from(s).slice(0, 8).join(''); }
   function cleanCfg(raw) {
-    var c = { v: 1, name: '', alias: '', note: '', signoff: '', questions: [], theme: '', skip: [], copy: null };
+    var c = { v: 1, name: '', alias: '', note: '', signoff: '', questions: [], theme: '', skip: [], copy: null, orders: [] };
     if (!raw || typeof raw !== 'object') return c;
     c.name = str(raw.name, 40).trim(); c.alias = str(raw.alias, 30).trim();
     c.note = str(raw.note, 1200).replace(/\s+$/, ''); c.signoff = str(raw.signoff, 80).trim();
-    c.theme = raw.theme === 'dusk' ? 'dusk' : '';
+    c.theme = ['dusk', 'ember'].indexOf(raw.theme) >= 0 ? raw.theme : '';
+    if (Array.isArray(raw.orders)) c.orders = raw.orders.slice(0, 14).map(function (o) { return str(o, 220).trim(); }).filter(Boolean);
     if (Array.isArray(raw.skip)) c.skip = raw.skip.filter(function (k) { return ['fiveMinutes', 'cookies', 'lieDetector', 'blanket', 'gerald', 'promise'].indexOf(k) >= 0; });
     if (raw.copy && typeof raw.copy === 'object') c.copy = raw.copy;
     if (Array.isArray(raw.questions)) raw.questions.slice(0, 3).forEach(function (q) {
@@ -97,7 +98,9 @@
   var hashCfg = readHash();
   var CFG = hashCfg || readStore() || cleanCfg(null);
   mergeCopy(COPY, CFG.copy);
-  var DUSK = CFG.theme === 'dusk'; document.body.classList.toggle('dusk', DUSK);
+  var EMBER = CFG.theme === 'ember', DUSK = EMBER || CFG.theme === 'dusk'; document.body.classList.toggle('dusk', DUSK); document.body.classList.toggle('ember', EMBER);
+  var SKIN = EMBER ? 'assets/ember-' : 'assets/';
+  if (EMBER) AUD.slowCarol();
   var PRESET = !!(hashCfg && hashCfg.name);
   var SHOW_SETUP = !(PRESET && !EDIT);
 
@@ -134,7 +137,7 @@
   var FACES = MOODS;
   function buildBackdrop() {
     var bg = $('bg'); bg.insertAdjacentHTML('beforeend', ART.office());
-    var img = new Image(); img.alt = ''; img.onerror = function () { img.remove(); }; img.src = 'assets/office.webp'; bg.appendChild(img);
+    var img = new Image(); img.alt = ''; img.onerror = function () { img.remove(); }; img.src = SKIN + 'office.webp'; bg.appendChild(img);
   }
   function spriteLayer(src, svgStr, cls) {
     var wrap = h('div.' + cls), img = new Image(); img.alt = ''; img.decoding = 'async';
@@ -143,7 +146,7 @@
     return wrap;
   }
   function buildPip() {
-    FACES.forEach(function (f) { var w = spriteLayer('assets/pip-' + f + '.webp', ART.pip(f), 'pip-x'); w.dataset.x = f; pipBox.appendChild(w); });
+    FACES.forEach(function (f) { var w = EMBER ? spriteLayer('assets/ember-noelle-' + f + '.webp', '', 'pip-x') : spriteLayer('assets/pip-' + f + '.webp', ART.pip(f), 'pip-x'); w.dataset.x = f; pipBox.appendChild(w); });
     setFace('serious');
   }
   function setFace(f) {
@@ -158,6 +161,7 @@
   var sideGerald;
   function buildScene() {
     buildBackdrop(); buildPip();
+    if (X.nameplate) { scene.querySelector('.nameplate').textContent = X.nameplate; scene.setAttribute('aria-label', X.nameplate); }
     detSmall.insertAdjacentHTML('beforeend', ART.detector());
     sideGerald = makeGerald(); geraldSide.appendChild(sideGerald.el);
     buildPile();
@@ -464,12 +468,12 @@
     }
     function begin(isAuto) {
       if (st.on || st.done) return; AUD.unlock(); st.on = true; st.t0 = performance.now(); st.line = -1;
-      st.alarm = AUD.alarmStart(); pad.classList.add('down'); world.classList.add('wild'); document.body.classList.add('wild');
+      st.alarm = EMBER ? AUD.heartStart() : AUD.alarmStart(); pad.classList.add('down'); world.classList.add('wild'); document.body.classList.add('wild');
       detSmall.parentNode.classList.add('wild'); document.documentElement.classList.add('wildmode');
       setLamps(null, 1); slip.textContent = ''; st.raf = requestAnimationFrame(loop);
     }
     function stopFx() {
-      st.on = false; cancelAnimationFrame(st.raf); AUD.alarmStop(st.alarm); st.alarm = null; pad.classList.remove('down');
+      st.on = false; cancelAnimationFrame(st.raf); if (EMBER) AUD.heartStop(st.alarm); else AUD.alarmStop(st.alarm); st.alarm = null; pad.classList.remove('down');
       document.documentElement.classList.remove('wildmode'); detSmall.parentNode.classList.remove('wild'); fill.style.transform = 'scaleX(0)'; setLamps(null);
     }
     function release() {
@@ -526,7 +530,7 @@
     locked = true; minus.disabled = plus.disabled = true; handle.setAttribute('aria-disabled', 'true'); S.ans.blanket = pct;
     say(X.measuring, 'lean'); ruler.style.setProperty('--pct', pct / 100); void ruler.offsetWidth; ruler.classList.add('go');
     var cmTotal = 200, steps = RM ? 1 : 12;
-    for (var s = 1; s <= steps; s++) { await sleep(110); out.textContent = Math.round(pct * 2 * s / steps) + ' cm of ' + cmTotal; AUD.typeKey(); }
+    for (var s = 1; s <= steps; s++) { await sleep(110); out.textContent = EMBER ? fmt(B.readout, { blanket: Math.round(pct * s / steps) }) : Math.round(pct * 2 * s / steps) + ' cm of ' + cmTotal; AUD.typeKey(); }
     var bi = bucketOf(B.reactions, pct), moods = ['delighted', 'serious', 'suspicious', 'shocked'], gags = ['sparkle', 'hop', 'lean', 'bang'];
     gag(gags[bi]); await say(B.reactions[bi].line, moods[bi]);
     await waitFoot(X.next);
@@ -655,8 +659,8 @@
       fill.style.transform = 'scaleX(' + ((i + 1) / L.length) + ')'; fill.style.transitionDuration = '2.6s';
       if (i === 0) { sheets(9); gag('lean'); }
       if (i === 1) { sheets(9); }
-      if (i === 2) { geraldSide.classList.add('in'); AUD.whoosh(); }
-      if (i === 3) { sideGerald.set(true); AUD.munch(); }
+      if (i === 2 && !EMBER) { geraldSide.classList.add('in'); AUD.whoosh(); }
+      if (i === 3 && !EMBER) { sideGerald.set(true); AUD.munch(); }
       var o = i === 2 ? { whisper: true } : {};
       await say(L[i], ['serious', 'suspicious', 'suspicious', 'suspicious', 'serious'][i], Object.assign({ speed: 20 }, o));
       await sleep(i === 2 ? 900 : 650);
@@ -739,6 +743,7 @@
     sealed.addEventListener('click', async function () {
       AUD.paper(); sealed.classList.add('opened');
       await openNote();
+      if (CFG.orders.length) await openOrders();
       var appeal = h('button.btn.red', { type: 'button', text: COPY.appeal.button, 'aria-label': COPY.aria.appealButton, on: { click: function () { doAppeal(resolveFn); } } });
       empty(slot); slot.appendChild(appeal); try { appeal.focus({ preventScroll: true }); } catch (e) {}
     }, { once: true });
@@ -833,6 +838,20 @@
     });
   }
 
+  /* a small deck of cards from the link: shuffled, with the last one always last */
+  function openOrders() {
+    return new Promise(function (res) {
+      var last = CFG.orders[CFG.orders.length - 1], deck = CFG.orders.slice(0, -1), i = 0;
+      for (var k = deck.length - 1; k > 0; k--) { var j = (Math.random() * (k + 1)) | 0, t = deck[k]; deck[k] = deck[j]; deck[j] = t; }
+      deck.push(last);
+      var txt = h('div.order-t', { 'aria-live': 'polite' }), count = h('div.tag');
+      function show() { txt.textContent = deck[i]; count.textContent = X.ordersTag + ' ' + (i + 1) + '/' + deck.length; txt.classList.remove('in'); void txt.offsetWidth; txt.classList.add('in'); draw.hidden = i >= deck.length - 1; AUD.paper(); }
+      var draw = h('button.btn.red', { type: 'button', text: X.ordersDraw, on: { click: function () { i++; show(); } } });
+      modal([count, h('h2', { text: X.ordersTitle }), txt, draw], res, { closeLabel: X.ordersDone });
+      show();
+    });
+  }
+
   /* ================= appeal ================= */
   function doAppeal(resolveFn) {
     var d = $('denied'); empty(d); d.hidden = false; AUD.buzz(); thump();
@@ -883,7 +902,7 @@
       var msgs = [], qs = qBlocks.map(function (b, i) {
         return { q: b.qi.value, icon: b.ic.value, answers: b.rows.map(function (r) { return { label: r.lab.value, mood: r.mood.value, reaction: r.rea.value, finding: r.fin.value }; }) };
       });
-      var cfg = cleanCfg({ name: f.name.value, alias: f.alias.value, note: f.note.value, signoff: f.sign.value, questions: qs, theme: raw.theme, skip: raw.skip, copy: raw.copy });
+      var cfg = cleanCfg({ name: f.name.value, alias: f.alias.value, note: f.note.value, signoff: f.sign.value, questions: qs, theme: raw.theme, skip: raw.skip, copy: raw.copy, orders: raw.orders });
       qs.forEach(function (q, i) { var any = q.q.trim() || q.answers.some(function (a) { return a.label.trim(); }); var ok = cleanCfg({ questions: [q] }).questions.length; if (any && !ok) msgs.push(fmt(X.pNeedTwo, { n: i + 1 })); });
       return { cfg: cfg, msgs: msgs };
     }

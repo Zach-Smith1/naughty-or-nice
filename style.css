@@ -325,3 +325,32 @@ html.is-hidden *,html.is-hidden *::before,html.is-hidden *::after{animation-play
 .dusk .env .env-stamp{color:#f0c878;border-color:#f0c878}
 .dusk .letter,.dusk .dlg,.dusk .cpaper{background:linear-gradient(#fff6ef,#f0d3c6)}
 .dusk .blanket{background:#4a2734}
+
+/* ---------- ember theme: firelight, sits on top of dusk ---------- */
+.ember{--red:#8c0f2e;--paper:#f1d6c8}
+.ember #stage{background:#14060b}
+.ember .bg,.ember .pipbox{filter:none}
+.ember #summons{background:linear-gradient(rgba(16,3,8,.25),rgba(16,3,8,.6)),#14060b url(assets/ember-door.webp) center/cover}
+.ember #cert{background:linear-gradient(rgba(16,3,8,.72),rgba(16,3,8,.88)),#14060b url(assets/ember-satin.webp) center/cover}
+.ember #modal{background:linear-gradient(rgba(16,3,8,.45),rgba(16,3,8,.75)),#14060b url(assets/ember-satin.webp) center/cover}
+.order-t{font:italic 700 2.1rem/1.4 Georgia,serif;text-align:center;padding:2.4rem 1rem;min-height:14rem;display:grid;place-items:center}
+.order-t.in{animation:orderin .7s ease both}
+@keyframes orderin{from{opacity:0;transform:translateY(1rem) rotate(-1deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.order-t.in{animation:none}}
+.ember .disg{display:none!important}
+.dusk .env-line{color:#f7e3d0}
+.ember .bg img{object-position:center 42%}
+.ember .pipbox{width:19.4rem;margin-left:-9.7rem;bottom:4.7rem}
+.ember .desk-top{background:linear-gradient(#5a2418,#36120e);border-top-color:#8a4a2a}
+.ember .desk-front{background:repeating-linear-gradient(90deg,#2e0f0d 0 7rem,#270c0b 7rem 7.2rem);border-top-color:#190605}
+.ember .bubble{background:#fbeadd;border-color:#d9a441}
+.ember .card{background:radial-gradient(ellipse at 50% 0,#5a1026,#2c0713 75%);border-top-color:#d9a441;color:#f7e3d0}
+.ember .card-head{color:#e0b060}
+.ember .card .linkbtn{color:#f0c9a0}
+.ember .card .ans,.ember .card .btn:not(.primary):not(.red),.ember .card .step{background:linear-gradient(#7a1531,#5c0d24);color:#fdeee0;border-color:#d9a441;box-shadow:0 .3rem 0 rgba(0,0,0,.55)}
+.ember .card .ans.picked{background:#d9a441;color:#2a0812}
+.ember .card .btn.primary{border-color:#d9a441;background:#a3173a}
+.ember .slip,.ember .verdict-paper{color:#2a1f1a}
+.ember .pad{border-color:#5e0c22;background:radial-gradient(circle at 40% 35%,#ff8f9f,#b3123a 70%);color:#fff;box-shadow:0 0 0 .5rem rgba(255,90,120,.3),0 .5rem 0 #3d0616}
+.ember .b-yours{background:linear-gradient(160deg,#e0466a,#8e1230 55%,#c2274b)}
+.ember .drum{color:#f0c878}

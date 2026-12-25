@@ -370,6 +370,11 @@ window.COPY = {
    "delighted": "Delighted"
   },
   "pTitleQ": "Question {n}",
-  "bubbleAria": "Inspector Pip says"
+  "bubbleAria": "Inspector Pip says",
+  "nameplate": "INSPECTOR PIP",
+  "ordersTitle": "One more thing",
+  "ordersTag": "Card",
+  "ordersDraw": "Draw another",
+  "ordersDone": "Done"
  }
 };
